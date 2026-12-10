@@ -67,21 +67,9 @@ input[type=search]:focus{outline:3px solid rgba(255,255,255,.7);outline-offset:3
 
 .right{
   position:relative; display:flex; flex-direction:column; justify-content:flex-end;
-  padding:clamp(24px,3vw,44px);
+  padding:clamp(20px,3vw,44px);
   color:#fff; overflow:hidden; z-index:1;
 }
-/* Original iridescent form (drawn with CSS, not an image) */
-.blob{
-  position:absolute; left:8%; top:12%; width:72%; height:58%;
-  border-radius:58% 42% 55% 45% / 46% 58% 42% 54%;
-  background:
-    radial-gradient(60% 45% at 30% 28%, rgba(255,255,255,.95) 0%, transparent 60%),
-    linear-gradient(135deg,#BFE3FF 0%,#F6C7EC 35%,#9FB4FF 65%,#E9D7FF 100%);
-  box-shadow: inset -18px -24px 40px rgba(60,20,140,.35), inset 14px 16px 30px rgba(255,255,255,.55), 0 30px 60px rgba(80,40,180,.35);
-  filter:saturate(1.1);
-  animation:float 9s ease-in-out infinite;
-}
-@keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-10px) rotate(2deg)}}
 
 .stats{
   position:relative; display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between;
@@ -98,7 +86,7 @@ input[type=search]:focus{outline:3px solid rgba(255,255,255,.7);outline-offset:3
 .hit{
   all:unset; box-sizing:border-box; display:flex; align-items:center; gap:12px;
   width:100%; padding:14px 22px; cursor:pointer; color:var(--ink);
-  border-top:1px solid var(--rule); font-size:1rem; transition:background .2s var(--ease);
+  border-top:1px solid var(--rule); font-size:1rem; 
 }
 .matches li:first-child .hit{border-top:0}
 .hit:hover{background:#F5F1FF}
@@ -114,8 +102,6 @@ input[type=search]:focus{outline:3px solid rgba(255,255,255,.7);outline-offset:3
   margin-top:22px; background:var(--card); border-radius:20px;
   box-shadow:0 18px 48px rgba(78,50,170,.12); padding:24px 24px 10px;
 }
-.detail.enter{animation:rise .32s var(--ease) both}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .detail h2{font-size:1.35rem;font-weight:700;margin:0 0 6px;letter-spacing:-.01em;color:var(--v1)}
 .note{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 .rem{padding:14px 0;border-top:1px solid var(--rule)}
@@ -127,16 +113,58 @@ input[type=search]:focus{outline:3px solid rgba(255,255,255,.7);outline-offset:3
 .foot{margin:22px 4px 0;color:#6B628C;font-size:.85rem;text-align:center}
 
 /* ---- Responsive ---- */
+html{-webkit-text-size-adjust:100%}
 @media (max-width:820px){
-  .hero{grid-template-columns:1fr; min-height:0}
-  .right{min-height:360px}
-  .blob{width:64%;height:48%;left:18%;top:8%}
-  .stats{grid-template-columns:repeat(3,1fr); gap:12px}
+  .stage{padding:12px}
+  .hero{grid-template-columns:1fr; min-height:0; border-radius:22px}
+  .left{padding:32px 22px 28px}
+  .right{min-height:300px; padding:22px}
+  .stats{grid-template-columns:repeat(3,1fr); gap:10px; padding-top:8px}
 }
-@media (prefers-reduced-motion:reduce){
-  .blob{animation:none}
-  .detail.enter{animation:none}
-  .hit{transition:none}
+@media (max-width:480px){
+  h1{font-size:1.9rem; margin-bottom:12px}
+  .lede{font-size:.95rem; margin-bottom:20px}
+  input[type=search]{font-size:16px; padding:15px 16px 15px 46px}   /* 16px stops iPhone auto-zoom */
+  .search svg{left:16px}
+  .right{min-height:240px}
+  .stats dt{font-size:.78rem; line-height:1.3}
+  .stats dd{font-size:1.5rem}
+  .hit{padding:14px 16px; min-height:48px}
+  .detail{padding:18px 16px 6px; border-radius:16px}
+  .detail h2{font-size:1.2rem}
+  .rem-head{flex-wrap:wrap}
+  .panel{border-radius:16px}
+  .results{margin-top:18px}
+  .foot{font-size:.8rem; padding:0 8px}
+}
+@media (hover:none){
+  .hit:hover{background:none}
+}
+
+/* ---- Mobile order: search -> results right under it -> stats -> footer at the bottom ---- */
+@media (max-width:820px){
+  .stage{display:flex; flex-direction:column; min-height:100vh; min-height:100dvh; padding:12px}
+  .hero, .results{display:contents}
+  .left{
+    order:1; position:relative; border-radius:22px; overflow:hidden; margin-bottom:14px;
+    padding:30px 22px 26px;
+    background:linear-gradient(160deg,var(--v1) 0%,var(--v2) 60%,var(--v3) 100%);
+    box-shadow:0 20px 50px rgba(78,50,170,.22);
+  }
+  .left::before{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.18;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  #matches{order:2; margin-top:0}
+  #out{order:3}
+  .right{
+    order:4; min-height:0; padding:18px 6px 0; margin-top:14px;
+    background:none; color:var(--ink); overflow:visible;
+  }
+  .right > *{z-index:auto}
+  .stats dt{color:var(--muted)}
+  .foot{order:9; margin:auto 0 0; padding:24px 8px 8px}
+  #matches:empty, #out:empty{display:none}
 }
 </style>
 </head>
@@ -152,7 +180,6 @@ input[type=search]:focus{outline:3px solid rgba(255,255,255,.7);outline-offset:3
       </div>
     </div>
     <div class="right" aria-hidden="false">
-      <div class="blob" aria-hidden="true"></div>
       <dl class="stats">
         <div><dd id="stat-d">—</dd><dt>রোগ</dt></div>
         <div><dd id="stat-r">—</dd><dt>রেমেডি</dt></div>
@@ -164,8 +191,8 @@ input[type=search]:focus{outline:3px solid rgba(255,255,255,.7);outline-offset:3
   <main class="results">
     <section id="matches" class="panel" aria-live="polite"></section>
     <section id="out"></section>
-    <p class="foot">BASED ON THE BOOK 'FIND YOUR REMEDY - DR. HS KHANEJA'</p>
   </main>
+  <p class="foot">BASED ON THE BOOK 'FIND YOUR REMEDY - DR. HS KHANEJA'</p>
 </div>
 
 <script src="data.js"></script>
