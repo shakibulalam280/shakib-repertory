@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E5A53">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="রেমেডি">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>SHAKIB'S REPERTORY</title>
+<style>
+:root{
+  --v1:#7C5CFF; --v2:#A98BFF; --v3:#D7BFFF; --pink:#F3C4F0; --sky:#A9D8FF;
+  --ink:#1E1640; --muted:#6B628C; --rule:#ECE8FA; --card:#FFFFFF; --focus:#FFFFFF;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink); font-size:16px; line-height:1.6; min-height:100vh;
+  background:
+    radial-gradient(60% 50% at 15% 0%, #E9E1FF 0%, transparent 70%),
+    radial-gradient(50% 45% at 100% 100%, #F4D9FF 0%, transparent 70%),
+    #F4F0FF;
+  -webkit-font-smoothing:antialiased;
+}
+.stage{max-width:1240px;margin:0 auto;padding:clamp(14px,3vw,36px)}
+
+/* ---- Hero frame (split layout) ---- */
+.hero{
+  position:relative; display:grid; grid-template-columns:1.1fr .9fr;
+  min-height:560px; border-radius:28px; overflow:hidden; isolation:isolate;
+  box-shadow:0 30px 80px rgba(78,50,170,.25);
+  background:linear-gradient(160deg,var(--v1) 0%,var(--v2) 60%,var(--v3) 100%);
+}
+/* one grain layer across the whole hero, so there is no seam between halves */
+.hero::before{
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.18; z-index:0;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.left{
+  position:relative; z-index:1; padding:clamp(28px,4vw,56px);
+  color:#fff; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;
+}
+.left > *{position:relative}
+h1{
+  font-size:clamp(2.1rem,4.6vw,3.6rem); font-weight:700; line-height:1.05;
+  letter-spacing:-.02em; margin:0 0 18px;
+}
+.lede{margin:0 0 28px; max-width:34ch; color:rgba(255,255,255,.88); font-size:1rem}
+.search{position:relative; width:100%; max-width:460px}
+.search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--v1);pointer-events:none}
+input[type=search]{
+  width:100%; font:inherit; font-size:1.05rem; color:var(--ink);
+  padding:16px 20px 16px 50px; border:0; border-radius:14px; background:#fff;
+  box-shadow:0 14px 34px rgba(40,10,120,.25);
+  -webkit-appearance:none; appearance:none;
+}
+input[type=search]::placeholder{color:#8C84A8}
+input[type=search]:focus{outline:3px solid rgba(255,255,255,.7);outline-offset:3px}
+
+.right{
+  position:relative; display:flex; flex-direction:column; justify-content:flex-end;
+  padding:clamp(24px,3vw,44px);
+  color:#fff; overflow:hidden; z-index:1;
+}
+/* Original iridescent form (drawn with CSS, not an image) */
+.blob{
+  position:absolute; left:8%; top:12%; width:72%; height:58%;
+  border-radius:58% 42% 55% 45% / 46% 58% 42% 54%;
+  background:
+    radial-gradient(60% 45% at 30% 28%, rgba(255,255,255,.95) 0%, transparent 60%),
+    linear-gradient(135deg,#BFE3FF 0%,#F6C7EC 35%,#9FB4FF 65%,#E9D7FF 100%);
+  box-shadow: inset -18px -24px 40px rgba(60,20,140,.35), inset 14px 16px 30px rgba(255,255,255,.55), 0 30px 60px rgba(80,40,180,.35);
+  filter:saturate(1.1);
+  animation:float 9s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+
+.stats{
+  position:relative; display:grid; grid-template-columns:repeat(3,auto); justify-content:space-between;
+  gap:20px; margin:0; padding-top:24px;
+}
+.stats div{min-width:0}
+.stats dt{font-size:.92rem; color:rgba(255,255,255,.9)}
+.stats dd{margin:0; font-size:clamp(1.8rem,3.2vw,2.6rem); font-weight:700; letter-spacing:-.02em; line-height:1.1}
+
+/* ---- Results ---- */
+.results{margin-top:28px}
+.panel{background:var(--card); border-radius:20px; box-shadow:0 18px 48px rgba(78,50,170,.14); overflow:hidden}
+.matches{list-style:none;margin:0;padding:6px 0}
+.hit{
+  all:unset; box-sizing:border-box; display:flex; align-items:center; gap:12px;
+  width:100%; padding:14px 22px; cursor:pointer; color:var(--ink);
+  border-top:1px solid var(--rule); font-size:1rem; transition:background .2s var(--ease);
+}
+.matches li:first-child .hit{border-top:0}
+.hit:hover{background:#F5F1FF}
+.hit:focus-visible{outline:3px solid var(--v2);outline-offset:-3px}
+.hit .dot{width:10px;height:10px;border-radius:50%;background:var(--v1);flex:none}
+.hit.sym .dot{background:transparent;box-shadow:inset 0 0 0 2px var(--v1)}
+.hit .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.hit .k{font-size:.82rem;color:var(--muted)}
+.hit.on{background:#F1EBFF;font-weight:600}
+.empty{padding:22px;color:var(--muted);margin:0}
+
+.detail{
+  margin-top:22px; background:var(--card); border-radius:20px;
+  box-shadow:0 18px 48px rgba(78,50,170,.12); padding:24px 24px 10px;
+}
+.detail.enter{animation:rise .32s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.detail h2{font-size:1.35rem;font-weight:700;margin:0 0 6px;letter-spacing:-.01em;color:var(--v1)}
+.note{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+.rem{padding:14px 0;border-top:1px solid var(--rule)}
+.rem:first-of-type{border-top:0}
+.rem-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.rem-name{font-weight:600;font-size:1.02rem}
+.rem-freq{font-size:.84rem;color:var(--muted);white-space:nowrap}
+.rem-text{margin:4px 0 0;opacity:.9;font-size:.95rem}
+.foot{margin:22px 4px 0;color:#6B628C;font-size:.85rem;text-align:center}
+
+/* ---- Responsive ---- */
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr; min-height:0}
+  .right{min-height:360px}
+  .blob{width:64%;height:48%;left:18%;top:8%}
+  .stats{grid-template-columns:repeat(3,1fr); gap:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .blob{animation:none}
+  .detail.enter{animation:none}
+  .hit{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <section class="hero">
+    <div class="left">
+      <h1>SHAKIB'S<br>REPERTORY</h1>
+      <p class="lede">রোগের নাম বা লক্ষণের শব্দ লিখুন, যেমন acne, cough বা burning।</p>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="রোগ বা লক্ষণ লিখুন…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="রোগ বা লক্ষণ খুঁজুন">
+      </div>
+    </div>
+    <div class="right" aria-hidden="false">
+      <div class="blob" aria-hidden="true"></div>
+      <dl class="stats">
+        <div><dd id="stat-d">—</dd><dt>রোগ</dt></div>
+        <div><dd id="stat-r">—</dd><dt>রেমেডি</dt></div>
+        <div><dd>অফলাইন</dd><dt>ইন্টারনেট ছাড়াই চলে</dt></div>
+      </dl>
+    </div>
+  </section>
+
+  <main class="results">
+    <section id="matches" class="panel" aria-live="polite"></section>
+    <section id="out"></section>
+    <p class="foot">BASED ON THE BOOK 'FIND YOUR REMEDY - DR. HS KHANEJA'</p>
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script>
+const DATA = Array.isArray(window.REMEDIES) ? window.REMEDIES : [];
+const q = document.getElementById('q');
+const matchesEl = document.getElementById('matches');
+{
+  const nRem = DATA.reduce((n, d) => n + d.remedies.length, 0);
+  document.getElementById('stat-d').textContent = DATA.length.toLocaleString('bn-BD');
+  document.getElementById('stat-r').textContent = nRem.toLocaleString('bn-BD');
+}
+const out = document.getElementById('out');
+
+function toks(s){ return s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean); }
+
+function dice(a, b){
+  if (a === b) return 1;
+  if (a.length < 2 || b.length < 2) return 0;
+  const bg = s => { const m = new Map(); for (let i = 0; i < s.length - 1; i++){ const g = s.substr(i,2); m.set(g,(m.get(g)||0)+1);} return m; };
+  const A = bg(a), B = bg(b); let inter = 0;
+  for (const [g,c] of A) inter += Math.min(c, B.get(g) || 0);
+  return 2 * inter / ((a.length - 1) + (b.length - 1));
+}
+
+// Score how well the query matches a disease name or its aliases
+function nameScore(qt, qs, d){
+  let best = 0;
+  for (const n of [d.title, ...(d.aliases || [])]){
+    const nt = toks(n), ns = nt.join(' ');
+    if (!ns) continue;
+    if (ns === qs) best = Math.max(best, 1);
+    else if (ns.includes(qs)) best = Math.max(best, 0.9 - 0.002 * ns.length);
+    else if (qt.every(t => nt.some(w => w.includes(t)))) best = Math.max(best, 0.75);
+    else best = Math.max(best, dice(qs, ns) * 0.9);
+  }
+  return best;
+}
+
+// Symptom match: remedies whose indication text contains every typed word
+function symptomMatches(qt, d){
+  return d.remedies.filter(r => {
+    const t = (r.text || '').toLowerCase();
+    return qt.every(w => t.includes(w));
+  });
+}
+
+function allNameWords(d){
+  return [d.title, ...(d.aliases || [])].flatMap(n => toks(n));
+}
+
+// Split a query into disease-name words and symptom words, then match both.
+function search(query){
+  const qt = toks(query), qs = qt.join(' ');
+  if (!qs) return [];
+  const named = [], combined = [], symptom = [];
+  DATA.forEach((d, i) => {
+    const s = nameScore(qt, qs, d);
+    const nw = allNameWords(d);
+    const nameToks = qt.filter(t => nw.some(w => w.includes(t)));
+    const rest = qt.filter(t => !nameToks.includes(t));
+
+    // Name words + symptom words together, e.g. "acne itch"
+    if (nameToks.length && rest.length){
+      const m = symptomMatches(rest, d);
+      if (m.length){
+        combined.push({ i, score: m.length, title: d.title, mode: 'symptom', matched: new Set(m.map(r => r.remedy)) });
+        return;
+      }
+    }
+    if (s >= 0.45){ named.push({ i, score: s, title: d.title, mode: 'name' }); return; }
+
+    // Symptom words only
+    const m = symptomMatches(qt, d);
+    if (m.length){
+      symptom.push({ i, score: m.length, title: d.title, mode: 'symptom', matched: new Set(m.map(r => r.remedy)) });
+    }
+  });
+  named.sort((a,b) => b.score - a.score);
+  combined.sort((a,b) => b.score - a.score);
+  symptom.sort((a,b) => b.score - a.score);
+  return combined.concat(named, symptom).slice(0, 20);
+}
+
+let timer;
+q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 120); });
+
+function setPanel(html){ matchesEl.innerHTML = html; }
+
+function run(){
+  out.innerHTML = '';
+  if (!DATA.length){
+    setPanel('<p class="empty">কোনো ডেটা নেই। PC-তে make_data.py চালিয়ে data.js তৈরি করুন।</p>');
+    return;
+  }
+  const v = q.value.trim();
+  if (!v){ setPanel(''); return; }
+  const list = search(v);
+  if (!list.length){
+    setPanel('<p class="empty">মিলছে না। বানান বদলে বা অন্য শব্দ দিয়ে আবার চেষ্টা করুন।</p>');
+    return;
+  }
+  const ul = document.createElement('ul');
+  ul.className = 'matches';
+  list.forEach((h, n) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.className = 'hit' + (h.mode === 'symptom' ? ' sym' : '') + (n === 0 ? ' on' : '');
+    const dot = document.createElement('span'); dot.className = 'dot'; dot.setAttribute('aria-hidden', 'true');
+    const t = document.createElement('span'); t.className = 't'; t.textContent = h.title;
+    const k = document.createElement('span'); k.className = 'k';
+    k.textContent = h.mode === 'symptom' ? 'লক্ষণ মিলেছে' : '';
+    b.append(dot, t, k);
+    b.onclick = () => {
+      ul.querySelectorAll('.hit').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      show(h.i, h.mode === 'symptom' ? h.matched : null);
+    };
+    li.appendChild(b); ul.appendChild(li);
+  });
+  matchesEl.innerHTML = '';
+  matchesEl.appendChild(ul);
+  show(list[0].i, list[0].mode === 'symptom' ? list[0].matched : null);
+}
+
+function show(i, onlySet){
+  const d = DATA[i];
+  out.innerHTML = '';
+  const card = document.createElement('article');
+  card.className = 'detail enter';
+  const h2 = document.createElement('h2'); h2.textContent = d.title; card.appendChild(h2);
+  let rems = d.remedies;
+  if (onlySet){
+    rems = rems.filter(r => onlySet.has(r.remedy));
+    const note = document.createElement('p'); note.className = 'note';
+    note.textContent = 'আপনার লেখা লক্ষণের সঙ্গে মেলে এমন রেমেডি দেখানো হচ্ছে।';
+    card.appendChild(note);
+  } else if (d.description){
+    const p = document.createElement('p'); p.className = 'note'; p.textContent = d.description;
+    card.appendChild(p);
+  }
+  rems.forEach(r => {
+    const row = document.createElement('div'); row.className = 'rem';
+    const head = document.createElement('div'); head.className = 'rem-head';
+    const name = document.createElement('span'); name.className = 'rem-name'; name.textContent = r.remedy;
+    const freq = document.createElement('span'); freq.className = 'rem-freq'; freq.textContent = r.freq || '';
+    head.append(name, freq);
+    const text = document.createElement('p'); text.className = 'rem-text'; text.textContent = r.text;
+    row.append(head, text);
+    card.appendChild(row);
+  });
+  out.appendChild(card);
+}
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
