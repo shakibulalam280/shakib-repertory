@@ -2,3 +2,4 @@ data.js
 remedy_index.json
 *.pdf
 __pycache__/
+organs.js
