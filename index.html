@@ -221,6 +221,7 @@ mark{background:#EADBFF; color:var(--ink); border-radius:4px; padding:0 2px}
       <div class="src-toggle" role="group" aria-label="কোন বইয়ে খুঁজবেন">
       <button type="button" class="src on" data-src="book" aria-pressed="true">আমাদের বই</button>
       <button type="button" class="src" data-src="clarke" aria-pressed="false">Clarke</button>
+      <button type="button" class="src" data-src="repertory" aria-pressed="false">রেপার্টরি</button>
     </div>
     <div class="search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -249,6 +250,7 @@ mark{background:#EADBFF; color:var(--ink); border-radius:4px; padding:0 2px}
 <script src="data.js"></script>
 <script src="organs.js"></script>
 <script src="clarke.js"></script>
+<script src="repertory.js"></script>
 <script>
 const DATA = Array.isArray(window.REMEDIES) ? window.REMEDIES : [];
 const q = document.getElementById('q');
@@ -424,6 +426,77 @@ function runClarke(){
 
 let clarkeQuery = [];
 
+const GRADE_LABEL = { 2: 'গুরুত্বপূর্ণ', 1: 'সাধারণ' };
+
+function runRepertory(){
+  out.innerHTML = '';
+  const v = q.value.trim();
+  if (!v){ setPanel(''); return; }
+  const all = Array.isArray(window.REPERTORY) ? window.REPERTORY : [];
+  if (!all.length){
+    setPanel('<p class="empty">রেপার্টরি ডেটা পাওয়া যায়নি। repertory.js ফাইলটি যুক্ত করুন।</p>');
+    return;
+  }
+  const qt = toks(v);
+  const hits = all.filter(r => {
+    const t = (r.rubric + ' ' + r.page).toLowerCase();
+    return qt.every(w => t.includes(w));
+  });
+  hits.sort((a, b) => b.remedies.length - a.remedies.length || a.rubric.localeCompare(b.rubric));
+  if (!hits.length){
+    setPanel('<p class="empty">রেপার্টরিতে মিলছে না। অন্য শব্দে চেষ্টা করুন।</p>');
+    return;
+  }
+  const LIMIT = 60;
+  const ul = document.createElement('ul');
+  ul.className = 'matches';
+  hits.slice(0, LIMIT).forEach((r, n) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.className = 'hit' + (n === 0 ? ' on' : '');
+    const dot = document.createElement('span'); dot.className = 'dot'; dot.setAttribute('aria-hidden', 'true');
+    const t = document.createElement('span'); t.className = 't'; t.textContent = r.rubric;
+    const k = document.createElement('span'); k.className = 'k'; k.textContent = r.remedies.length + ' রেমেডি';
+    b.append(dot, t, k);
+    b.onclick = () => {
+      ul.querySelectorAll('.hit').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      showRubric(r);
+    };
+    li.appendChild(b); ul.appendChild(li);
+  });
+  if (hits.length > LIMIT){
+    const li = document.createElement('li');
+    const p = document.createElement('p'); p.className = 'empty';
+    p.textContent = `আরও ${hits.length - LIMIT} টি মিল আছে। শব্দ যোগ করে সীমিত করুন।`;
+    li.appendChild(p); ul.appendChild(li);
+  }
+  matchesEl.innerHTML = '';
+  matchesEl.appendChild(ul);
+  showRubric(hits[0]);
+}
+
+function showRubric(r){
+  out.innerHTML = '';
+  const card = document.createElement('article'); card.className = 'detail';
+  const h2 = document.createElement('h2'); h2.textContent = r.rubric; card.appendChild(h2);
+  const note = document.createElement('p'); note.className = 'note';
+  note.textContent = (r.page ? r.page + ' · ' : '') + 'রেমেডিগুলো শক্তি অনুযায়ী সাজানো';
+  card.appendChild(note);
+  const sorted = [...r.remedies].sort((a, b) => b.grade - a.grade || a.name.localeCompare(b.name));
+  sorted.forEach(x => {
+    const row = document.createElement('div'); row.className = 'rem';
+    const head = document.createElement('div'); head.className = 'rem-head';
+    const name = document.createElement('span'); name.className = 'rem-name';
+    name.textContent = x.name;
+    if (x.grade >= 2) name.style.fontWeight = '700';
+    const freq = document.createElement('span'); freq.className = 'rem-freq';
+    freq.textContent = GRADE_LABEL[x.grade] || '';
+    head.append(name, freq); row.appendChild(head); card.appendChild(row);
+  });
+  out.appendChild(card);
+}
+
 function escRe(x){ return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
 // Split text into plain and keyword pieces so the keyword can be highlighted safely
@@ -507,6 +580,7 @@ document.querySelectorAll('.src').forEach(btn => {
 
 function run(){
   if (source === 'clarke'){ runClarke(); return; }
+  if (source === 'repertory'){ runRepertory(); return; }
   const sel = document.getElementById('organ-select');
   if (sel) sel.value = '';
   out.innerHTML = '';
