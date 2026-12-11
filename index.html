@@ -198,6 +198,11 @@ html,body{overflow-x:hidden}
 .src-toggle{display:flex; gap:8px; width:100%; max-width:460px; margin:0 auto 12px; padding:4px; background:rgba(255,255,255,.14); border-radius:14px}
 .src{flex:1; font:inherit; font-weight:600; font-size:.95rem; color:#fff; padding:9px 10px; border:0; border-radius:11px; background:transparent; cursor:pointer}
 .src.on{background:#fff; color:var(--ink); box-shadow:0 6px 16px rgba(40,10,120,.2)}
+.rem-link{all:unset; display:block; width:100%; padding:12px 0; font-weight:600; color:var(--v1); cursor:pointer}
+.rem-link:hover{text-decoration:underline}
+.rem-link:focus-visible{outline:3px solid var(--v2); outline-offset:2px}
+mark{background:#EADBFF; color:var(--ink); border-radius:4px; padding:0 2px}
+.clarke-para{margin:10px 0 0; line-height:1.7}
 .src:focus-visible{outline:3px solid rgba(255,255,255,.8); outline-offset:2px}
 .organ-select{width:100%}
 @media (max-width:820px){
@@ -388,6 +393,7 @@ function runClarke(){
     return;
   }
   const qt = toks(v);
+  clarkeQuery = qt;
   const hitsT = window.CLARKE_CLINICAL.filter(r => qt.every(t => r.term.toLowerCase().includes(t)));
   hitsT.sort((a, b) => b.remedies.length - a.remedies.length || a.term.localeCompare(b.term));
   if (!hitsT.length){
@@ -416,9 +422,75 @@ function runClarke(){
   showClarkeTerm(hitsT[0]);
 }
 
+let clarkeQuery = [];
+
+function escRe(x){ return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+// Split text into plain and keyword pieces so the keyword can be highlighted safely
+function highlightSegments(text, tokens){
+  if (!tokens.length) return [{ t: text, m: false }];
+  const re = new RegExp('(' + tokens.map(escRe).join('|') + ')', 'gi');
+  const out = []; let last = 0, m;
+  while ((m = re.exec(text))){
+    if (m.index > last) out.push({ t: text.slice(last, m.index), m: false });
+    out.push({ t: m[0], m: true });
+    last = re.lastIndex;
+  }
+  if (last < text.length) out.push({ t: text.slice(last), m: false });
+  return out;
+}
+
+function fillHighlighted(el, text, tokens){
+  highlightSegments(text, tokens).forEach(seg => {
+    if (seg.m){ const mk = document.createElement('mark'); mk.textContent = seg.t; el.appendChild(mk); }
+    else el.appendChild(document.createTextNode(seg.t));
+  });
+}
+
 function showClarkeTerm(r){
-  const rems = r.remedies.map(name => ({ remedy: name, freq: '', text: '' }));
-  renderCard(r.term, 'এই লক্ষণ/রোগের জন্য Clarke-এর রেমেডিগুলো:', rems);
+  out.innerHTML = '';
+  const card = document.createElement('article'); card.className = 'detail';
+  const h2 = document.createElement('h2'); h2.textContent = r.term; card.appendChild(h2);
+  const note = document.createElement('p'); note.className = 'note';
+  note.textContent = 'রেমেডিতে ক্লিক করলে তার বিবরণ ও সার্চের শব্দ সহ প্যারাগ্রাফ দেখাবে।';
+  card.appendChild(note);
+  r.remedies.forEach(name => {
+    const row = document.createElement('div'); row.className = 'rem';
+    const b = document.createElement('button'); b.className = 'rem-link'; b.type = 'button';
+    b.textContent = name;
+    b.onclick = () => showClarkeRemedy(name);
+    row.appendChild(b); card.appendChild(row);
+  });
+  out.appendChild(card);
+}
+
+function showClarkeRemedy(name){
+  out.innerHTML = '';
+  const card = document.createElement('article'); card.className = 'detail';
+  const h2 = document.createElement('h2'); h2.textContent = name; card.appendChild(h2);
+  const rec = (window.CLARKE_REMEDIES || []).find(x => x.remedy === name);
+  if (!rec){
+    const p = document.createElement('p'); p.className = 'note'; p.textContent = 'এই রেমেডির বিবরণ পাওয়া যায়নি।';
+    card.appendChild(p); out.appendChild(card); return;
+  }
+  const clin = document.createElement('p'); clin.className = 'note';
+  clin.textContent = 'Clinical: ' + rec.clinical.join(' · ');
+  card.appendChild(clin);
+
+  const matched = rec.paragraphs.filter(p => clarkeQuery.every(t => p.toLowerCase().includes(t)));
+  const shown = matched.length ? matched : rec.paragraphs.filter(p => clarkeQuery.some(t => p.toLowerCase().includes(t)));
+  if (!shown.length){
+    const p = document.createElement('p'); p.className = 'note';
+    p.textContent = 'সার্চের শব্দটি এই রেমেডির বিবরণের লেখায় সরাসরি নেই, শুধু Clinical তালিকায় আছে।';
+    card.appendChild(p);
+  } else {
+    shown.forEach(text => {
+      const p = document.createElement('p'); p.className = 'rem-text clarke-para';
+      fillHighlighted(p, text, clarkeQuery);
+      card.appendChild(p);
+    });
+  }
+  out.appendChild(card);
 }
 
 document.querySelectorAll('.src').forEach(btn => {
