@@ -428,6 +428,8 @@ let clarkeQuery = [];
 
 const GRADE_LABEL = { 2: 'গুরুত্বপূর্ণ', 1: 'সাধারণ' };
 
+function chapterOf(r){ return (r.page && r.page.trim()) || 'অন্যান্য'; }
+
 function runRepertory(){
   out.innerHTML = '';
   const v = q.value.trim();
@@ -442,60 +444,72 @@ function runRepertory(){
     const t = (r.rubric + ' ' + r.page).toLowerCase();
     return qt.every(w => t.includes(w));
   });
-  hits.sort((a, b) => b.remedies.length - a.remedies.length || a.rubric.localeCompare(b.rubric));
   if (!hits.length){
     setPanel('<p class="empty">রেপার্টরিতে মিলছে না। অন্য শব্দে চেষ্টা করুন।</p>');
     return;
   }
-  const LIMIT = 60;
+  // Group matches by chapter (section of the repertory)
+  const byChapter = new Map();
+  hits.forEach(r => {
+    const c = chapterOf(r);
+    if (!byChapter.has(c)) byChapter.set(c, []);
+    byChapter.get(c).push(r);
+  });
+  const chapters = [...byChapter.entries()]
+    .map(([name, rubrics]) => ({ name, rubrics }))
+    .sort((a, b) => b.rubrics.length - a.rubrics.length || a.name.localeCompare(b.name));
+
   const ul = document.createElement('ul');
   ul.className = 'matches';
-  hits.slice(0, LIMIT).forEach((r, n) => {
+  chapters.forEach((c, n) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.className = 'hit' + (n === 0 ? ' on' : '');
     const dot = document.createElement('span'); dot.className = 'dot'; dot.setAttribute('aria-hidden', 'true');
-    const t = document.createElement('span'); t.className = 't'; t.textContent = r.rubric;
-    const k = document.createElement('span'); k.className = 'k'; k.textContent = r.remedies.length + ' রেমেডি';
+    const t = document.createElement('span'); t.className = 't'; t.textContent = c.name;
+    const k = document.createElement('span'); k.className = 'k'; k.textContent = c.rubrics.length + ' টি মিল';
     b.append(dot, t, k);
     b.onclick = () => {
       ul.querySelectorAll('.hit').forEach(x => x.classList.remove('on'));
       b.classList.add('on');
-      showRubric(r);
+      showChapter(c.name, c.rubrics);
     };
     li.appendChild(b); ul.appendChild(li);
   });
-  if (hits.length > LIMIT){
-    const li = document.createElement('li');
-    const p = document.createElement('p'); p.className = 'empty';
-    p.textContent = `আরও ${hits.length - LIMIT} টি মিল আছে। শব্দ যোগ করে সীমিত করুন।`;
-    li.appendChild(p); ul.appendChild(li);
-  }
   matchesEl.innerHTML = '';
   matchesEl.appendChild(ul);
-  showRubric(hits[0]);
+  showChapter(chapters[0].name, chapters[0].rubrics);
 }
 
-function showRubric(r){
+function showChapter(name, rubrics){
   out.innerHTML = '';
   const card = document.createElement('article'); card.className = 'detail';
-  const h2 = document.createElement('h2'); h2.textContent = r.rubric; card.appendChild(h2);
-  const note = document.createElement('p'); note.className = 'note';
-  note.textContent = (r.page ? r.page + ' · ' : '') + 'রেমেডিগুলো শক্তি অনুযায়ী সাজানো';
-  card.appendChild(note);
-  const sorted = [...r.remedies].sort((a, b) => b.grade - a.grade || a.name.localeCompare(b.name));
-  sorted.forEach(x => {
+  const h2 = document.createElement('h2'); h2.textContent = name; card.appendChild(h2);
+  const LIMIT = 80;
+  rubrics.slice(0, LIMIT).forEach(r => {
     const row = document.createElement('div'); row.className = 'rem';
-    const head = document.createElement('div'); head.className = 'rem-head';
-    const name = document.createElement('span'); name.className = 'rem-name';
-    name.textContent = x.name;
-    if (x.grade >= 2) name.style.fontWeight = '700';
-    const freq = document.createElement('span'); freq.className = 'rem-freq';
-    freq.textContent = GRADE_LABEL[x.grade] || '';
-    head.append(name, freq); row.appendChild(head); card.appendChild(row);
+    const title = document.createElement('div'); title.className = 'rem-head';
+    const rn = document.createElement('span'); rn.className = 'rem-name'; rn.textContent = r.rubric;
+    title.appendChild(rn); row.appendChild(title);
+    const sorted = [...r.remedies].sort((a, b) => b.grade - a.grade || a.name.localeCompare(b.name));
+    const p = document.createElement('p'); p.className = 'rem-text';
+    sorted.forEach((x, i) => {
+      const span = document.createElement('span');
+      span.textContent = (i ? ', ' : '') + x.name;
+      if (x.grade >= 2) span.style.fontWeight = '700';
+      p.appendChild(span);
+    });
+    row.appendChild(p);
+    card.appendChild(row);
   });
+  if (rubrics.length > LIMIT){
+    const p = document.createElement('p'); p.className = 'note';
+    p.textContent = `আরও ${rubrics.length - LIMIT} টি মিল আছে। শব্দ যোগ করে সীমিত করুন।`;
+    card.appendChild(p);
+  }
   out.appendChild(card);
 }
+
 
 function escRe(x){ return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
 
